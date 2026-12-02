@@ -13,7 +13,7 @@ export default function Inscription() {
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  async function inscrire(e) {
+  async function inscrire(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
 
@@ -38,7 +38,9 @@ export default function Inscription() {
 
       navigate("/connexion", {
         replace: true,
-        state: { message: "Votre compte est créé. Vous pouvez vous connecter." },
+        state: {
+          message: "Votre compte est créé. Vous pouvez vous connecter.",
+        },
       });
     } catch (e) {
       setErreur(

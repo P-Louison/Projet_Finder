@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { appelApi, ErreurApi } from "../api";
+import type { Profil } from "../types";
 
 export default function ModifierCompte() {
-  const [profil, setProfil] = useState(null);
+  const [profil, setProfil] = useState<Profil>({
+    nom: null,
+    prenom: null,
+    telephone: null,
+  });
   const [chargement, setChargement] = useState(true);
   const [enregistrement, setEnregistrement] = useState(false);
   const [erreur, setErreur] = useState("");
@@ -29,7 +34,9 @@ export default function ModifierCompte() {
             setConnexionRequise(true);
           } else {
             setErreur(
-              e instanceof Error ? e.message : "Impossible de charger le profil.",
+              e instanceof Error
+                ? e.message
+                : "Impossible de charger le profil.",
             );
           }
         }
@@ -46,12 +53,15 @@ export default function ModifierCompte() {
     };
   }, []);
 
-  function changerChamp(e) {
-    setProfil((actuel) => ({ ...actuel, [e.target.name]: e.target.value }));
+  function changerChamp(e: React.ChangeEvent<HTMLInputElement>) {
+    setProfil((actuel: Profil) => ({
+      ...actuel,
+      [e.target.name]: e.target.value,
+    }));
     setSucces("");
   }
 
-  async function enregistrer(e) {
+  async function enregistrer(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
     setSucces("");
@@ -63,9 +73,9 @@ export default function ModifierCompte() {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          nom: profil.nom.trim(),
-          prenom: profil.prenom.trim(),
-          telephone: profil.telephone.trim() || null,
+          nom: profil.nom?.trim() || null,
+          prenom: profil.prenom?.trim() || null,
+          telephone: profil.telephone?.trim() || null,
         }),
       });
 
@@ -135,7 +145,7 @@ export default function ModifierCompte() {
                   name="prenom"
                   autoComplete="given-name"
                   required
-                  value={profil.prenom}
+                  value={profil.prenom || ""}
                   onChange={changerChamp}
                 />
               </div>
@@ -146,7 +156,7 @@ export default function ModifierCompte() {
                   name="nom"
                   autoComplete="family-name"
                   required
-                  value={profil.nom}
+                  value={profil.nom || ""}
                   onChange={changerChamp}
                 />
               </div>
@@ -159,7 +169,7 @@ export default function ModifierCompte() {
                   name="telephone"
                   type="tel"
                   autoComplete="tel"
-                  value={profil.telephone}
+                  value={profil.telephone || ""}
                   onChange={changerChamp}
                 />
               </div>

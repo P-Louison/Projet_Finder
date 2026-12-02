@@ -1,4 +1,6 @@
-export default function ErreurApi({ message, onRetry }) {
+import type { ErreurApiProps } from "../types";
+
+export default function ErreurApi({ message, onRetry }: ErreurApiProps) {
   return (
     <main className="page-erreur-api" role="alert">
       <section className="carte-erreur-api">

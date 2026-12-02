@@ -11,7 +11,7 @@ export default function Connexion() {
   const [erreur, setErreur] = useState("");
   const [chargement, setChargement] = useState(false);
 
-  async function connecter(e) {
+  async function connecter(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
     setChargement(true);
@@ -30,9 +30,7 @@ export default function Connexion() {
       setJeton(donnees.token);
       navigate("/recherches", { replace: true });
     } catch (e) {
-      setErreur(
-        e instanceof Error ? e.message : "Impossible de se connecter.",
-      );
+      setErreur(e instanceof Error ? e.message : "Impossible de se connecter.");
     } finally {
       setChargement(false);
     }

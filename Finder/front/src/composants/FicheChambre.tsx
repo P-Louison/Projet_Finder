@@ -1,4 +1,6 @@
-export default function FicheChambre({ chambre, hotel }) {
+import type { Chambre } from "../types";
+
+export default function FicheChambre({ chambre }: { chambre: Chambre }) {
   return (
     <article>
       <h2>{chambre.nom}</h2>

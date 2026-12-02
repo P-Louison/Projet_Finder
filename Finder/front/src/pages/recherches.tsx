@@ -5,6 +5,7 @@ import ErreurApi from "../composants/ErreurApi";
 import FicheChambre from "../composants/FicheChambre";
 import FicheHotel from "../composants/FicheHotel";
 import ListeChambres from "../composants/ListeChambres";
+import type { ChambreApi, ChambreRecherche, Hotel } from "../types";
 
 class ApiIndisponibleError extends Error {
   constructor() {
@@ -15,13 +16,13 @@ class ApiIndisponibleError extends Error {
   }
 }
 
-function messageErreur(erreur) {
+function messageErreur(erreur: unknown) {
   return erreur instanceof Error
     ? erreur.message
     : "Impossible de contacter le serveur.";
 }
 
-async function lireApi(url) {
+async function lireApi(url: string) {
   let reponse;
   try {
     reponse = await fetch(url);
@@ -38,8 +39,12 @@ async function lireApi(url) {
   return reponse.json();
 }
 
-async function chargerChambres(params) {
-  const resultats = await lireApi(`${API}/chambres?${params.toString()}`);
+async function chargerChambres(
+  params: URLSearchParams,
+): Promise<ChambreRecherche[]> {
+  const resultats: ChambreApi[] = await lireApi(
+    `${API}/chambres?${params.toString()}`,
+  );
   return resultats.map((chambre) => ({
     ...chambre,
     nom: `Chambre ${chambre.numero}`,
@@ -47,14 +52,14 @@ async function chargerChambres(params) {
   }));
 }
 
-async function chargerHotels() {
+async function chargerHotels(): Promise<Hotel[]> {
   return lireApi(`${API}/hotels`);
 }
 
 export default function Recherches() {
-  const [chambres, setChambres] = useState([]);
-  const [hotels, setHotels] = useState([]);
-  const [selection, setSelection] = useState(null);
+  const [chambres, setChambres] = useState<ChambreRecherche[]>([]);
+  const [hotels, setHotels] = useState<Hotel[]>([]);
+  const [selection, setSelection] = useState<ChambreRecherche | null>(null);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState("");
   const [etatApi, setEtatApi] = useState("chargement");
@@ -97,7 +102,7 @@ export default function Recherches() {
     };
   }, [tentativeApi]);
 
-  async function rechercherChambres(e) {
+  async function rechercherChambres(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setChargement(true);
     setRechercheEffectuee(true);
@@ -146,12 +151,10 @@ export default function Recherches() {
   const hotelSelectionne = hotels.find(
     (hotelOption) => String(hotelOption.id) === criteres.hotel,
   );
-  const hotelDeSelection =
-    selection?.hotel ??
-    hotels.find((hotelOption) => hotelOption.id === selection?.hotel_id) ??
-    hotelSelectionne;
 
-  function changerCritere(e) {
+  function changerCritere(
+    e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>,
+  ) {
     setCriteres((actuels) => ({
       ...actuels,
       [e.target.name]: e.target.value,
@@ -189,11 +192,13 @@ export default function Recherches() {
                 onChange={changerCritere}
               >
                 <option value="">Tous les hôtels</option>
-                {hotels.map((hotelOption) => (
-                  <option key={hotelOption.id} value={hotelOption.id}>
-                    {hotelOption.id} : {hotelOption.nom}
-                  </option>
-                ))}
+                {hotels.map(
+                  (hotelOption: { id: string | number; nom: string }) => (
+                    <option key={hotelOption.id} value={hotelOption.id}>
+                      {hotelOption.id} : {hotelOption.nom}
+                    </option>
+                  ),
+                )}
               </select>
             </div>
             <div className="champ-recherche">
@@ -282,16 +287,16 @@ export default function Recherches() {
           <ListeChambres
             chambres={chambres}
             onChoix={setSelection}
-            selectionId={selection?.id}
+            selectionId={selection?.id ?? null}
           />
         )}
       </section>
       {selection && (
         <section className="detail-panneau">
-          <FicheChambre chambre={selection} hotel={hotelDeSelection} />
+          <FicheChambre chambre={selection} />
           <Link
             className="bouton-recherche bouton-reservation"
-            to={`/reservation?chambre_id=${selection.id}`}
+            to={`/reservation?chambre_id=${selection.id}&capacite=${selection.capacite}`}
           >
             Réserver cette chambre
           </Link>

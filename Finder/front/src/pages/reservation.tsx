@@ -6,6 +6,7 @@ export default function Reservation() {
   const [parametres] = useSearchParams();
   const navigate = useNavigate();
   const chambreId = Number(parametres.get("chambre_id"));
+  const capaciteChambre = Number(parametres.get("capacite"));
   const chambreValide = Number.isInteger(chambreId) && chambreId > 0;
   const [dateArrivee, setDateArrivee] = useState("");
   const [dateDepart, setDateDepart] = useState("");
@@ -15,7 +16,7 @@ export default function Reservation() {
   const [chargement, setChargement] = useState(false);
   const [connexionRequise, setConnexionRequise] = useState(false);
 
-  async function reserver(e) {
+  async function reserver(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErreur("");
 
@@ -32,9 +33,7 @@ export default function Reservation() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           chambre_id: chambreId,
-          date_arrivee: new Date(
-            `${dateArrivee}T15:00:00.000Z`,
-          ).toISOString(),
+          date_arrivee: new Date(`${dateArrivee}T15:00:00.000Z`).toISOString(),
           date_depart: new Date(`${dateDepart}T11:00:00.000Z`).toISOString(),
           nb_personne: Number(nombrePersonnes),
           statut: "en_attente",
@@ -51,7 +50,9 @@ export default function Reservation() {
         setConnexionRequise(true);
       } else {
         setErreur(
-          e instanceof Error ? e.message : "Impossible de créer la réservation.",
+          e instanceof Error
+            ? e.message
+            : "Impossible de créer la réservation.",
         );
       }
     } finally {
@@ -75,7 +76,10 @@ export default function Reservation() {
         <div className="reservation-form-card">
           <h1>Choisissez d’abord une chambre</h1>
           <p>Relancez une recherche pour sélectionner la chambre à réserver.</p>
-          <Link className="bouton-recherche reservation-submit" to="/recherches">
+          <Link
+            className="bouton-recherche reservation-submit"
+            to="/recherches"
+          >
             Rechercher une chambre
           </Link>
         </div>
@@ -124,7 +128,8 @@ export default function Reservation() {
             <input
               id="nombre-personnes"
               type="number"
-              min="1"
+              min={1}
+              max={capaciteChambre}
               step="1"
               required
               value={nombrePersonnes}
@@ -137,7 +142,7 @@ export default function Reservation() {
             </label>
             <textarea
               id="demande-speciale"
-              rows="4"
+              rows={4}
               maxLength={200}
               value={demandeSpeciale}
               onChange={(e) => setDemandeSpeciale(e.target.value)}

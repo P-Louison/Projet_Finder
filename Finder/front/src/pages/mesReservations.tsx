@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { appelApi, ErreurApi } from "../api";
+import type { Reservation } from "../types";
 
-function afficherDate(date) {
+function afficherDate(date: string) {
   const valeur = new Date(date);
   return Number.isNaN(valeur.getTime())
     ? date
@@ -15,7 +16,7 @@ function afficherDate(date) {
 
 export default function MesReservations() {
   const location = useLocation();
-  const [reservations, setReservations] = useState([]);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
   const [erreurAnnulation, setErreurAnnulation] = useState("");
@@ -27,7 +28,9 @@ export default function MesReservations() {
 
     async function chargerReservations() {
       try {
-        const resultat = await appelApi("/reservations/mine", { auth: true });
+        const resultat: Reservation[] = await appelApi("/reservations/mine", {
+          auth: true,
+        });
         if (!Array.isArray(resultat)) {
           throw new Error("La réponse des réservations est invalide.");
         }
@@ -138,7 +141,7 @@ export default function MesReservations() {
         </p>
       ) : (
         <div className="reservations-list">
-          {reservationsFiltrees.map((reservation) => (
+          {reservationsFiltrees.map((reservation: Reservation) => (
             <article className="reservation-card" key={reservation.id}>
               <div className="reservation-card-heading">
                 <div>

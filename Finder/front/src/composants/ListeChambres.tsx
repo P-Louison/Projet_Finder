@@ -1,7 +1,13 @@
+import type { ChambreRecherche } from "../types";
+
 export default function ListeChambres({
   chambres,
   onChoix,
   selectionId,
+}: {
+  chambres: ChambreRecherche[];
+  onChoix: (chambre: ChambreRecherche) => void;
+  selectionId: number | null;
 }) {
   if (chambres.length === 0) {
     return <p>Aucune chambre à afficher.</p>;

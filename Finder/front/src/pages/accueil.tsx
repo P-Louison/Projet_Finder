@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { effacerJeton, useJeton } from "../auth";
 
-export function PageEnConstruction({ titre }) {
+export function PageEnConstruction({ titre }: { titre: string }) {
   return (
     <section className="page-en-construction">
       <p className="accueil-surtitre">BIENTÔT DISPONIBLE</p>
@@ -53,7 +53,6 @@ export function PageAccueil() {
           <span className="accueil-art-orbit accueil-art-orbit-two" />
         </div>
       </section>
-
     </div>
   );
 }

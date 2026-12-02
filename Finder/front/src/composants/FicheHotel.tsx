@@ -1,6 +1,10 @@
-export default function FicheHotel({ hotel }) {
+import type { Hotel } from "../types";
+
+export default function FicheHotel({ hotel }: { hotel: Hotel }) {
   const lieu = [hotel.ville, hotel.adresse, hotel.code_postal]
-    .filter((valeur) => valeur !== null && valeur !== undefined && valeur !== "")
+    .filter(
+      (valeur) => valeur !== null && valeur !== undefined && valeur !== "",
+    )
     .join(", ");
 
   return (
