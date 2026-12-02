@@ -358,7 +358,11 @@ body {
   padding: clamp(2rem, 6vw, 4.5rem);
   border-radius: 28px;
   background:
-    radial-gradient(ellipse at 82% 17%, rgb(139 123 255 / 26%), transparent 36%),
+    radial-gradient(
+      ellipse at 82% 17%,
+      rgb(139 123 255 / 26%),
+      transparent 36%
+    ),
     linear-gradient(120deg, #17223b 0%, #202c4c 58%, #352b64 100%);
   color: #fff;
   box-shadow: 0 26px 70px rgb(26 34 65 / 18%);
@@ -944,6 +948,43 @@ body {
   gap: 1rem;
 }
 
+.reservation-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.reservation-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.reservation-filtre {
+  padding: 0.6rem 1rem;
+  border: 1px solid #dfe3ec;
+  border-radius: 0.65rem;
+  background: #fff;
+  color: #364152;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-filtre:hover,
+.reservation-filtre:focus-visible,
+.reservation-filtre-actif {
+  border-color: #6754dc;
+  background: #6754dc;
+  color: #fff;
+}
+
+.reservation-filtre:focus-visible {
+  outline: 2px solid #5140c4;
+  outline-offset: 2px;
+}
+
 .reservation-card {
   padding: 1.4rem;
   border: 1px solid #e7e9f0;
@@ -1025,9 +1066,31 @@ body {
   font-size: 0.92rem;
 }
 
+.reservation-modifier {
+  display: block;
+  margin: 1rem auto 0;
+  padding: 0.7rem 1rem;
+  border: 0;
+  border-radius: 0.65rem;
+  background: hsl(249, 51%, 51%);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reservation-modifier:hover,
+.reservation-modifier:focus-visible {
+  background: #bb2d3b;
+}
+
+.reservation-modifier:focus-visible {
+  outline: 2px solid #bb2d3b;
+  outline-offset: 2px;
+}
+
 .reservation-prix {
   margin: 1rem 0 0;
-  color: #5542c1;
+  color: hsl(249, 51%, 51%);
   font-size: 1.1rem;
   font-weight: 800;
 }

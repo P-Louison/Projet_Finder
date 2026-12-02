@@ -82,6 +82,7 @@ describe("Chambres et recherche", () => {
   });
 
   it("exclut une chambre réservée et la réinclut après son départ", async () => {
+    const chambre = await creerChambre();
     const voyageur = await prisma.comptes.findFirst({
       where: { role: "voyageur" },
       select: { id: true },
@@ -91,7 +92,7 @@ describe("Chambres et recherche", () => {
     const reservation = await prisma.reservation.create({
       data: {
         compte_id: voyageur.id,
-        chambre_id: 4,
+        chambre_id: chambre.id,
         date_arrivee: new Date("2030-10-09"),
         date_depart: new Date("2030-10-11"),
         nb_personnes: 2,
@@ -109,12 +110,44 @@ describe("Chambres et recherche", () => {
 
     expect(periodeAvecReservation.status).toBe(200);
     expect(
-      periodeAvecReservation.body.some((chambre) => chambre.id === 4),
+      periodeAvecReservation.body.some(
+        (resultat) => resultat.id === chambre.id,
+      ),
     ).toBe(false);
     expect(periodeApresReservation.status).toBe(200);
     expect(
-      periodeApresReservation.body.some((chambre) => chambre.id === 4),
+      periodeApresReservation.body.some(
+        (resultat) => resultat.id === chambre.id,
+      ),
     ).toBe(true);
+  });
+
+  it("exclut une chambre avec une réservation en attente", async () => {
+    const chambre = await creerChambre();
+    const voyageur = await prisma.comptes.findFirst({
+      where: { role: "voyageur" },
+      select: { id: true },
+    });
+    expect(voyageur).not.toBeNull();
+
+    const reservation = await prisma.reservation.create({
+      data: {
+        compte_id: voyageur.id,
+        chambre_id: chambre.id,
+        date_arrivee: new Date("2030-10-09"),
+        date_depart: new Date("2030-10-11"),
+        nb_personnes: 2,
+        statut: "en_attente",
+      },
+    });
+    reservationsCreees.push(reservation.id);
+
+    const recherche = await request(app).get("/chambres");
+
+    expect(recherche.status).toBe(200);
+    expect(
+      recherche.body.some((resultat) => resultat.id === chambre.id),
+    ).toBe(false);
   });
 
   it("crée une chambre pour l'hôtel du compte hôtelier", async () => {

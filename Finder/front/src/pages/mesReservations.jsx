@@ -18,7 +18,9 @@ export default function MesReservations() {
   const [reservations, setReservations] = useState([]);
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState("");
+  const [erreurAnnulation, setErreurAnnulation] = useState("");
   const [connexionRequise, setConnexionRequise] = useState(false);
+  const [statutSelectionne, setStatutSelectionne] = useState("confirmee");
 
   useEffect(() => {
     let ignore = false;
@@ -57,6 +59,10 @@ export default function MesReservations() {
     };
   }, []);
 
+  const reservationsFiltrees = reservations.filter(
+    (reservation) => reservation.statut === statutSelectionne,
+  );
+
   if (connexionRequise) {
     return <Navigate to="/connexion" replace />;
   }
@@ -65,13 +71,46 @@ export default function MesReservations() {
     <section className="reservations-page">
       <header className="page-heading">
         <p className="accueil-surtitre">VOTRE ESPACE</p>
-        <h1>Mes réservations</h1>
+        <div className="reservation-heading-row">
+          <h1>Mes réservations</h1>
+          <div
+            className="reservation-filtres"
+            role="group"
+            aria-label="Filtrer les réservations"
+          >
+            {[
+              { statut: "confirmee", libelle: "Confirmées" },
+              { statut: "en_attente", libelle: "En attente" },
+              { statut: "annulee", libelle: "Annulées" },
+            ].map(({ statut, libelle }) => (
+              <button
+                key={statut}
+                className={`reservation-filtre${
+                  statutSelectionne === statut
+                    ? " reservation-filtre-actif"
+                    : ""
+                }`}
+                type="button"
+                aria-pressed={statutSelectionne === statut}
+                onClick={() => setStatutSelectionne(statut)}
+              >
+                {libelle}
+              </button>
+            ))}
+          </div>
+        </div>
         <p>Retrouvez ici les détails de vos séjours.</p>
       </header>
 
       {location.state?.message && (
         <p className="auth-message auth-message-succes" role="status">
           {location.state.message}
+        </p>
+      )}
+
+      {erreurAnnulation && (
+        <p className="auth-message auth-message-erreur" role="alert">
+          {erreurAnnulation}
         </p>
       )}
 
@@ -86,13 +125,20 @@ export default function MesReservations() {
       ) : reservations.length === 0 ? (
         <div className="reservations-message">
           <p>Vous n’avez pas encore de réservation.</p>
-          <Link className="bouton-recherche bouton-reservation" to="/recherches">
+          <Link
+            className="bouton-recherche bouton-reservation"
+            to="/recherches"
+          >
             Trouver une chambre
           </Link>
         </div>
+      ) : reservationsFiltrees.length === 0 ? (
+        <p className="reservations-message" role="status">
+          Aucune réservation avec ce statut.
+        </p>
       ) : (
         <div className="reservations-list">
-          {reservations.map((reservation) => (
+          {reservationsFiltrees.map((reservation) => (
             <article className="reservation-card" key={reservation.id}>
               <div className="reservation-card-heading">
                 <div>
@@ -129,6 +175,37 @@ export default function MesReservations() {
                   <strong>{reservation.nb_personnes}</strong>
                 </p>
               </div>
+              {reservation.statut !== "annulee" && (
+                <button
+                  className="reservation-modifier"
+                  type="button"
+                  onClick={async () => {
+                    setErreurAnnulation("");
+                    try {
+                      const reservationAnnulee = await appelApi(
+                        `/reservations/${reservation.id}`,
+                        { method: "DELETE", auth: true },
+                      );
+                      setReservations((prev) =>
+                        prev.map((item) =>
+                          item.id === reservation.id
+                            ? { ...item, statut: reservationAnnulee.statut }
+                            : item,
+                        ),
+                      );
+                      setStatutSelectionne("annulee");
+                    } catch (error) {
+                      setErreurAnnulation(
+                        error instanceof Error
+                          ? error.message
+                          : "Impossible d'annuler la réservation.",
+                      );
+                    }
+                  }}
+                >
+                  Annuler la réservation
+                </button>
+              )}
               {reservation.chambre.prixNuit && (
                 <p className="reservation-prix">
                   {reservation.chambre.prixNuit} € <span>/ nuit</span>

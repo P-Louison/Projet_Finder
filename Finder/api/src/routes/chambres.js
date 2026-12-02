@@ -246,20 +246,24 @@ router.get("/", async (req, res, next) => {
   if (capacite !== undefined) filtre.capacite = { equals: capacite };
   if (categorie) filtre.categorie = { equals: categorie };
 
-  if (date_debut && date_fin) {
-    const debut = new Date(date_debut);
-    const fin = new Date(date_fin);
-    const reservations = await prisma.reservation.findMany({
-      where: {
-        statut: { equals: "confirmee" },
-        date_arrivee: { lt: fin },
-        date_depart: { gt: debut },
-      },
-      select: { chambre_id: true },
-    });
+  const reservationsActives = [
+    { statut: "en_attente" },
+    ...(date_debut && date_fin
+      ? [
+          {
+            statut: "confirmee",
+            date_arrivee: { lt: new Date(date_fin) },
+            date_depart: { gt: new Date(date_debut) },
+          },
+        ]
+      : []),
+  ];
+  const reservations = await prisma.reservation.findMany({
+    where: { OR: reservationsActives },
+    select: { chambre_id: true },
+  });
 
-    filtre.id = { notIn: reservations.map(({ chambre_id }) => chambre_id) };
-  }
+  filtre.id = { notIn: reservations.map(({ chambre_id }) => chambre_id) };
 
   const chambres = await prisma.chambre.findMany({
     where: filtre,

@@ -148,9 +148,7 @@ export default function Recherches() {
   );
   const hotelDeSelection =
     selection?.hotel ??
-    hotels.find(
-      (hotelOption) => hotelOption.id === selection?.hotel_id,
-    ) ??
+    hotels.find((hotelOption) => hotelOption.id === selection?.hotel_id) ??
     hotelSelectionne;
 
   function changerCritere(e) {
@@ -214,6 +212,7 @@ export default function Recherches() {
                 id="date_fin"
                 name="date_fin"
                 type="date"
+                min={criteres.date_debut || undefined}
                 value={criteres.date_fin}
                 onChange={changerCritere}
               />
@@ -235,6 +234,7 @@ export default function Recherches() {
                 id="capacite"
                 name="capacite"
                 type="number"
+                min="0"
                 placeholder="Nombre de personnes"
                 value={criteres.capacite}
                 onChange={changerCritere}
