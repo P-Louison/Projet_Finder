@@ -59,11 +59,7 @@ export default function Inscription() {
         <p className="auth-description">
           Quelques informations pour commencer à organiser vos séjours.
         </p>
-        {erreur && (
-          <p className="auth-message auth-message-erreur" role="alert">
-            {erreur}
-          </p>
-        )}
+
         <form className="auth-form auth-form-grid" onSubmit={inscrire}>
           <div className="auth-field">
             <label htmlFor="inscription-prenom">Prénom</label>
@@ -149,6 +145,13 @@ export default function Inscription() {
             {chargement ? "Création du compte..." : "Créer mon compte"}
           </button>
         </form>
+
+        {erreur && (
+          <p className="auth-message auth-message-erreur" role="alert">
+            {erreur}
+          </p>
+        )}
+
         <p className="auth-alternative">
           Déjà inscrit ? <Link to="/connexion">Se connecter</Link>
         </p>
