@@ -9,9 +9,6 @@ export default function ListeChambres({
   onChoix: (chambre: ChambreRecherche) => void;
   selectionId: number | null;
 }) {
-  if (chambres.length === 0) {
-    return <p>Aucune chambre à afficher.</p>;
-  }
   return (
     <ul className="liste-chambres">
       {chambres.map((chambre) => (

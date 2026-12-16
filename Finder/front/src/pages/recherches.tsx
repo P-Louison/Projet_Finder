@@ -278,17 +278,21 @@ export default function Recherches() {
           </p>
         ) : chargement ? (
           <p>Chargement des chambres...</p>
-        ) : chambres.length === 0 ? (
-          <p className="recherche-message-initial">
-            Aucune chambre ne correspond à ces critères. Essayez de les
-            modifier.
-          </p>
         ) : (
-          <ListeChambres
-            chambres={chambres}
-            onChoix={setSelection}
-            selectionId={selection?.id ?? null}
-          />
+          <>
+            <div className="recherche-message-initial" role="status">
+              {chambres.length === 0
+                ? "Aucune chambre ne correspond"
+                : chambres.length === 1
+                  ? "Une chambre apparaît"
+                  : `${chambres.length} chambres trouvées`}
+            </div>
+            <ListeChambres
+              chambres={chambres}
+              onChoix={setSelection}
+              selectionId={selection?.id ?? null}
+            />
+          </>
         )}
       </section>
       {selection && (
