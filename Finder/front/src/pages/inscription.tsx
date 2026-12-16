@@ -95,6 +95,7 @@ export default function Inscription() {
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
+
           <div className="auth-field auth-field-full">
             <label htmlFor="inscription-telephone">
               Téléphone <span>(facultatif)</span>

@@ -28,7 +28,15 @@ export default function Connexion() {
       }
 
       setJeton(donnees.token);
-      navigate("/recherches", { replace: true });
+      const from = location.state?.from;
+      const destination =
+        from &&
+        typeof from.pathname === "string" &&
+        from.pathname.startsWith("/") &&
+        !from.pathname.startsWith("//")
+          ? `${from.pathname}${typeof from.search === "string" ? from.search : ""}${typeof from.hash === "string" ? from.hash : ""}`
+          : "/recherches";
+      navigate(destination, { replace: true });
     } catch (e) {
       setErreur(e instanceof Error ? e.message : "Impossible de se connecter.");
     } finally {
