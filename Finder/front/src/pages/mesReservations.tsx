@@ -9,7 +9,7 @@ function afficherDate(date: string) {
     ? date
     : valeur.toLocaleDateString("fr-FR", {
         day: "numeric",
-        month: "long",
+        month: "numeric",
         year: "numeric",
       });
 }

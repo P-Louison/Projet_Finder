@@ -140,6 +140,7 @@ export default function Inscription() {
               onChange={(e) => setConfirmation(e.target.value)}
             />
           </div>
+
           <button
             className="bouton-recherche auth-submit auth-field-full"
             type="submit"
